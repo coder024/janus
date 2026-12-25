@@ -96,9 +96,18 @@ public class DemoSeed implements ApplicationRunner {
         if (!props.demoSeed()) return;
         // Janus SOC (the security events API) comes from a migration; any other application means the database is in use.
         if (db.sql("SELECT count(*) FROM applications WHERE id <> '00000000-0000-4000-8000-00000000050c'").query(Long.class).single() > 0) return;
+        if (db.sql("SELECT count(*) FROM identities WHERE username LIKE '%@" + DOMAIN + "'").query(Long.class).single() > 0) {
+            // An earlier version could stop half-way (out of memory, a restart) and leave part of the demo behind.
+            log.error("Part of the TutorHub demo is already in this database but not all of it. Empty the database "
+                    + "(drop and recreate it) and start again. Continuing without demo data.");
+            return;
+        }
         log.info("Seeding the TutorHub demo organisation");
-        seed();
+        // All or nothing: if seeding stops for any reason, the database is left empty and the next start tries again.
+        tx.executeWithoutResult(status -> seed());
     }
+
+    @org.springframework.beans.factory.annotation.Autowired private org.springframework.transaction.support.TransactionTemplate tx;
 
     record Person(String key, String first, String last, String dept, String title, String location, String type, String manager) {}
 
