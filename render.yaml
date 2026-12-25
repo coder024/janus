@@ -8,7 +8,9 @@ services:
     healthCheckPath: /actuator/health
     envVars:
       - key: JANUS_ENV               # refuse to start with unsafe settings
-        value: production
+        value: development
+      - key: JANUS_DEMO_SEED         # portfolio demo: TutorHub sample company
+        value: "true"
       - key: JANUS_SECURE_COOKIES
         value: "true"
       - key: JANUS_ISSUER            # this service's https URL, e.g. https://janus-xxxx.onrender.com
