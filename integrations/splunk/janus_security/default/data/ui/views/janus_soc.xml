@@ -1,0 +1,74 @@
+<form version="1.1" theme="light">
+  <label>Identity threat overview</label>
+  <description>Sign-ins, AI agents, privileged access and Janus detections in one place.</description>
+  <fieldset submitButton="false">
+    <input type="time" token="t">
+      <label>Time</label>
+      <default><earliest>-24h@h</earliest><latest>now</latest></default>
+    </input>
+  </fieldset>
+  <row>
+    <panel>
+      <single>
+        <title>Failed sign-ins</title>
+        <search><query>`janus_index` sourcetype=janus:authentication action=failure | stats count</query><earliest>$t.earliest$</earliest><latest>$t.latest$</latest></search>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Janus detections</title>
+        <search><query>`janus_index` sourcetype=janus:finding | stats count</query><earliest>$t.earliest$</earliest><latest>$t.latest$</latest></search>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Privileged passwords revealed</title>
+        <search><query>`janus_index` sourcetype=rampart:audit action="secret.revealed" | stats count</query><earliest>$t.earliest$</earliest><latest>$t.latest$</latest></search>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Agent and service tokens refused</title>
+        <search><query>`janus_index` sourcetype=janus:workload action=failure | stats count</query><earliest>$t.earliest$</earliest><latest>$t.latest$</latest></search>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>Sign-ins by outcome</title>
+        <search><query>`janus_index` sourcetype=janus:authentication | timechart count BY action</query><earliest>$t.earliest$</earliest><latest>$t.latest$</latest></search>
+        <option name="charting.chart">column</option>
+        <option name="charting.chart.stackMode">stacked</option>
+      </chart>
+    </panel>
+    <panel>
+      <table>
+        <title>Addresses with the most failures</title>
+        <search><query>`janus_index` sourcetype=janus:authentication action=failure | stats count AS failures dc(user) AS accounts values(src_country) AS country BY src | sort - failures | head 10</query><earliest>$t.earliest$</earliest><latest>$t.latest$</latest></search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Detections by MITRE ATT&amp;CK technique</title>
+        <search><query>`janus_index` sourcetype=janus:finding | stats count AS alerts values(rule_name) AS detections BY mitre_tactic mitre_technique_id | sort - alerts</query><earliest>$t.earliest$</earliest><latest>$t.latest$</latest></search>
+      </table>
+    </panel>
+    <panel>
+      <table>
+        <title>Incidents, latest state</title>
+        <search><query>`janus_index` sourcetype=janus:incident | stats latest(status) AS status latest(severity) AS severity latest(finding_info_list{}.title) AS title latest(_time) AS updated BY incident | where status!="Resolved" | sort - updated | convert ctime(updated)</query><earliest>-30d</earliest><latest>now</latest></search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Privileged access in Rampart</title>
+        <search><query>`janus_index` sourcetype=rampart:audit action IN ("checkout.approved", "secret.revealed", "checkout.revoked", "account.rotation_failed") | table _time action user object safe src | sort - _time | head 25</query><earliest>$t.earliest$</earliest><latest>$t.latest$</latest></search>
+      </table>
+    </panel>
+  </row>
+</form>

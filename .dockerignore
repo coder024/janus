@@ -1,0 +1,8 @@
+target
+.git
+.idea
+.vscode
+*.log
+.env
+web/node_modules
+src/main/resources/static

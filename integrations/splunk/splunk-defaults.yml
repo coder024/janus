@@ -1,0 +1,8 @@
+# Settings for the local Splunk container in docker-compose.splunk.yml (mounted at /tmp/defaults/default.yml).
+# Demo only: the HTTP Event Collector listens on plain http inside the compose network, so Janus can reach it
+# without trusting Splunk's self-signed certificate. In production keep HEC on https with a real certificate.
+splunk:
+  hec:
+    enable: True
+    ssl: False
+    port: 8088

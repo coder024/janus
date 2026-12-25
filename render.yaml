@@ -1,0 +1,47 @@
+# Render Blueprint: New -> Blueprint -> pick this repository.
+# Janus needs Postgres 14+. Use a Render database or any provider (Neon, Supabase, RDS).
+services:
+  - type: web
+    name: janus
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: JANUS_ENV               # refuse to start with unsafe settings
+        value: production
+      - key: JANUS_SECURE_COOKIES
+        value: "true"
+      - key: JANUS_ISSUER            # this service's https URL, e.g. https://janus-xxxx.onrender.com
+        sync: false
+      - key: JANUS_ENCRYPTION_KEY    # openssl rand -base64 32 - keep a copy; losing it loses MFA and keys
+        sync: false
+      - key: JANUS_DB_URL            # jdbc:postgresql://HOST/DB?sslmode=require (direct, not pooled)
+        sync: false
+      - key: JANUS_DB_USER
+        sync: false
+      - key: JANUS_DB_PASSWORD
+        sync: false
+      - key: JANUS_ADMIN_USERNAME    # first administrator; remove both after you've signed in
+        sync: false
+      - key: JANUS_ADMIN_PASSWORD
+        sync: false
+      - key: JANUS_ORG_NAME          # shown on the sign-in page and in emails
+        sync: false
+      - key: JANUS_SMTP_HOST         # e.g. smtp.sendgrid.net; leave empty to turn email off
+        sync: false
+      - key: JANUS_SMTP_USERNAME
+        sync: false
+      - key: JANUS_SMTP_PASSWORD
+        sync: false
+      - key: JANUS_MAIL_FROM         # e.g. TutorHub IT <it@tutorhub.in>, a domain with SPF and DKIM
+        sync: false
+      - key: JANUS_GEO_HEADER        # behind Cloudflare: CF-IPCountry (turns on impossible-travel detection)
+        sync: false
+      - key: JANUS_TIMEZONE          # working hours for out-of-hours detections
+        value: Asia/Kolkata
+      - key: JANUS_DB_POOL_SIZE
+        value: "5"
+      - key: JANUS_LOG_FORMAT
+        value: ecs
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC"

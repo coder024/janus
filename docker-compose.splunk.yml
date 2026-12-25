@@ -1,0 +1,29 @@
+# Adds Splunk Enterprise (free trial licence) with the Janus Security app, and points Janus at it.
+#   docker compose -f docker-compose.yml -f docker-compose.splunk.yml up --build
+# Splunk takes 2-4 minutes to start. Then: http://localhost:8000 (admin / the SPLUNK_PASSWORD below),
+# and in Janus: Security operations > SIEM and signals > Splunk:
+#   URL http://splunk:8088   token 2b6a1a9e-1c1f-4e43-9d9a-7d3e3c1f0a11   index identity
+# The splunk/splunk image is x86-64 only; on Apple silicon Docker runs it under emulation (slower to start).
+services:
+  splunk:
+    image: splunk/splunk:latest
+    platform: linux/amd64
+    ports:
+      - "8000:8000"   # Splunk Web
+      - "8088:8088"   # HTTP Event Collector
+    environment:
+      SPLUNK_START_ARGS: --accept-license
+      SPLUNK_GENERAL_TERMS: --accept-sgt-current-at-splunk-com   # required from Splunk 10; you accept Splunk's General Terms
+      SPLUNK_PASSWORD: ${SPLUNK_PASSWORD:-janus-splunk-demo-2026}
+      SPLUNK_HEC_TOKEN: 2b6a1a9e-1c1f-4e43-9d9a-7d3e3c1f0a11   # demo only
+    volumes:
+      - ./integrations/splunk/janus_security:/opt/splunk/etc/apps/janus_security:ro
+      - ./integrations/splunk/splunk-defaults.yml:/tmp/defaults/default.yml:ro   # HEC over http, demo only
+      - splunkdata:/opt/splunk/var
+
+  janus:
+    environment:
+      JANUS_SECURITY_ALLOW_HTTP: "true"   # demo: lets Janus send to http://splunk:8088 inside the compose network
+
+volumes:
+  splunkdata:

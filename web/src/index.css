@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/*
+  Janus design tokens.
+  A janus guards the way in and keeps the register of who passed. The palette is the
+  stonework and patinated copper of an old gate: cool slate paper, iron-dark ink, and
+  verdigris for the brand and primary actions. Monospace appears only for things people
+  copy or compare character by character: client ids, IP addresses, tokens.
+*/
+@theme {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ink: #141c22;
+  --color-ink-soft: #4a5560;
+  --color-ink-faint: #6e7882;
+  --color-verdigris: #0b6e69;       /* brand, primary actions, focus, the active page */
+  --color-verdigris-deep: #07524e;
+  --color-verdigris-wash: #e5f1ef;  /* selected nav, light emphasis */
+  --color-iron: #1f2a33;
+  --color-rule: #dde2e7;
+  --color-rule-soft: #eceff2;
+  --color-page: #f4f6f8;
+  --color-chrome: #fbfcfc;          /* top bar and navigation */
+  --color-sheet: #ffffff;
+  --color-head: #f8f9fa;            /* table headers */
+  --color-ok: #18794e;              /* status colours always come with an icon and a word */
+  --color-warn: #9a5b00;
+  --color-bad: #b42318;
+  --color-info: #2f5f98;
+}
+
+@layer base {
+  html { color: var(--color-ink); background: var(--color-page); }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.5; }
+  :focus-visible { outline: 2px solid var(--color-verdigris); outline-offset: 2px; border-radius: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
+
+@layer components {
+  .num { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--font-mono); font-size: .8125rem; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+    height: 2.25rem; padding: 0 .85rem; border-radius: 6px;
+    font-weight: 600; font-size: .8125rem; white-space: nowrap; transition: background-color .15s, border-color .15s, box-shadow .15s;
+  }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-primary { background: var(--color-verdigris); color: #fff; box-shadow: 0 1px 1px rgb(16 24 40 / .08), inset 0 -1px 0 rgb(0 0 0 / .12); }
+  .btn-primary:hover:not(:disabled) { background: var(--color-verdigris-deep); }
+  .btn-quiet { color: var(--color-ink); border: 1px solid var(--color-rule); background: var(--color-sheet); box-shadow: 0 1px 1px rgb(16 24 40 / .04); }
+  .btn-quiet:hover:not(:disabled) { border-color: var(--color-ink-faint); }
+  .btn-danger { color: var(--color-bad); border: 1px solid #e8c4c0; background: var(--color-sheet); }
+  .btn-danger:hover:not(:disabled) { background: #fbefee; }
+  .kbd { font-family: var(--font-sans); font-size: .6875rem; font-weight: 600; color: var(--color-ink-faint);
+    border: 1px solid var(--color-rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 .3rem; background: var(--color-sheet); }
+  .textlink { color: var(--color-verdigris); font-weight: 600; text-underline-offset: 3px; }
+  .textlink:hover { text-decoration: underline; }
+  .btn-sm { height: 1.875rem; padding: 0 .65rem; font-size: .78rem; }
+
+  .field { display: grid; gap: .35rem; font-size: .78rem; font-weight: 600; color: var(--color-ink-soft); }
+  .field input, .field select, .field textarea {
+    width: 100%; min-width: 0; min-height: 2.25rem; padding: 0 .7rem; border: 1px solid #cfd6dc; border-radius: 6px;
+    background: var(--color-sheet); font-weight: 400; font-size: .875rem; color: var(--color-ink);
+    box-shadow: inset 0 1px 1px rgb(16 24 40 / .03);
+  }
+  .field textarea { padding: .55rem .7rem; line-height: 1.45; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--color-verdigris); outline-offset: 0; border-color: transparent; }
+  .field .hint { font-weight: 400; color: var(--color-ink-faint); }
+
+  .sheet { background: var(--color-sheet); border: 1px solid var(--color-rule); border-radius: 8px; box-shadow: 0 1px 2px rgb(16 24 40 / .04); }
+
+  .table { width: 100%; border-collapse: collapse; font-size: .8125rem; }
+  .table th { text-align: left; font-weight: 600; font-size: .75rem; color: var(--color-ink-soft); padding: .55rem 1rem; background: var(--color-head);
+    border-bottom: 1px solid var(--color-rule); white-space: nowrap; }
+  .table td { padding: .65rem 1rem; border-bottom: 1px solid var(--color-rule-soft); vertical-align: top; }
+  .table tr:last-child td { border-bottom: 0; }
+  .table tbody tr:hover { background: #fafbfb; }
+  .table tbody tr.link:hover { background: #f3f7f6; cursor: pointer; }
+  .table .r { text-align: right; }
+}

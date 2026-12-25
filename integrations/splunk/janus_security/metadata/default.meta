@@ -1,0 +1,4 @@
+# Share the sourcetypes, eventtypes and tags with every app (Enterprise Security reads them from outside this app).
+[]
+access = read : [ * ], write : [ admin ]
+export = system

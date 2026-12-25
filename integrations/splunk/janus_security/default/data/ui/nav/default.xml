@@ -1,0 +1,7 @@
+<nav search_view="search" color="#0b6e69">
+  <view name="janus_soc" default="true" />
+  <view name="search" />
+  <collection label="Correlation searches">
+    <saved source="unclassified" match="Janus" />
+  </collection>
+</nav>

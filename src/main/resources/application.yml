@@ -1,0 +1,96 @@
+spring:
+  application:
+    name: janus
+  datasource:
+    url: ${JANUS_DB_URL:jdbc:postgresql://localhost:5432/janus}
+    username: ${JANUS_DB_USER:janus}
+    password: ${JANUS_DB_PASSWORD:janus}
+    hikari:
+      maximum-pool-size: ${JANUS_DB_POOL_SIZE:10}
+  flyway:
+    locations: classpath:db/migration
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: ${JANUS_SESSION_IDLE_TIMEOUT:8h}
+      cookie:
+        name: JANUS_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${JANUS_SECURE_COOKIES:false}
+
+janus:
+  # The public URL of this Janus, e.g. https://id.example.com. Appears as "iss" in every token.
+  issuer: ${JANUS_ISSUER:http://localhost:8080}
+  # Encrypts TOTP secrets, signing keys and downstream SCIM tokens. 32 random bytes, base64:
+  #   openssl rand -base64 32
+  # Changing it makes existing encrypted data unreadable.
+  encryption-key: ${JANUS_ENCRYPTION_KEY:dev-only-encryption-key-change-me}
+  tokens:
+    access-token: ${JANUS_ACCESS_TOKEN_TTL:5m}
+    refresh-token: ${JANUS_REFRESH_TOKEN_TTL:8h}
+  session:
+    idle-timeout: ${JANUS_SESSION_IDLE_TIMEOUT:8h}
+    max-failed-sign-ins: 5
+  admin:
+    username: ${JANUS_ADMIN_USERNAME:}
+    password: ${JANUS_ADMIN_PASSWORD:}
+    name: ${JANUS_ADMIN_NAME:Janus Admin}
+  # Background jobs (start/end dates, access expiry, review deadlines, provisioning).
+  jobs-enabled: ${JANUS_JOBS_ENABLED:true}
+  # Fills an empty database with a sample company (people, apps, rules, policies).
+  demo-seed: ${JANUS_DEMO_SEED:false}
+  # Password for every demo person. Demo only: production refuses to start with demo-seed on.
+  demo-password: ${JANUS_DEMO_PASSWORD:janus-demo-2026}
+  # Your organisation's name, used in emails and the sign-in page.
+  org-name: ${JANUS_ORG_NAME:your organisation}
+  mail:
+    host: ${JANUS_SMTP_HOST:}
+    port: ${JANUS_SMTP_PORT:587}
+    username: ${JANUS_SMTP_USERNAME:}
+    password: ${JANUS_SMTP_PASSWORD:}
+    from: ${JANUS_MAIL_FROM:Janus <no-reply@example.com>}
+    starttls: ${JANUS_SMTP_STARTTLS:true}
+  provisioning:
+    enabled: ${JANUS_PROVISIONING_ENABLED:true}
+    interval: 5s
+    max-attempts: 8
+    # Local development only: allow downstream SCIM endpoints over plain http.
+    allow-http: ${JANUS_PROVISIONING_ALLOW_HTTP:false}
+  # Threat detection, SIEM export and Shared Signals.
+  security:
+    # Header your proxy/CDN sets to the caller's country (e.g. CF-IPCountry on Cloudflare). Empty = no geolocation,
+    # so impossible-travel detection stays quiet. Only set it if the proxy overwrites the header on every request.
+    geo-header: ${JANUS_GEO_HEADER:}
+    # Working hours, for out-of-hours detections.
+    timezone: ${JANUS_TIMEZONE:Asia/Kolkata}
+    workday-start: ${JANUS_WORKDAY_START:8}
+    workday-end: ${JANUS_WORKDAY_END:20}
+    # Development only: allow http:// SIEM and Shared Signals endpoints on hosts other than localhost.
+    allow-http: ${JANUS_SECURITY_ALLOW_HTTP:false}
+    scan-interval: ${JANUS_DETECTION_INTERVAL:30s}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  structured:
+    format:
+      console: ${JANUS_LOG_FORMAT:}
