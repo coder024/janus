@@ -22,6 +22,7 @@ export function ApplicationDetail() {
   const [registering, setRegistering] = useState(false);
   const [addingEnt, setAddingEnt] = useState(false);
   const [samlOpen, setSamlOpen] = useState(false);
+  const [editingUris, setEditingUris] = useState(false);
   if (error) return <ErrorNote message={error} />;
   if (!data) return <Loading />;
   const { app, client } = data;
@@ -47,8 +48,9 @@ export function ApplicationDetail() {
             </dl>
           </Section>
         ) : client ? (
-          <Section title="Single sign-on (OpenID Connect)" aside={admin && client.type === "confidential" &&
-            <button className="btn btn-quiet btn-sm" onClick={async () => { if (window.confirm("Create a new secret? The old one stops working immediately.")) setSecret((await post<{ clientSecret: string }>(`/api/admin/applications/${app.id}/client/secret`)).clientSecret); }}>New secret</button>}>
+          <Section title="Single sign-on (OpenID Connect)" aside={admin && <span className="flex gap-2">
+            <button className="btn btn-quiet btn-sm" onClick={() => setEditingUris(true)}>Edit redirect URIs</button>
+            {client.type === "confidential" && <button className="btn btn-quiet btn-sm" onClick={async () => { if (window.confirm("Create a new secret? The old one stops working immediately.")) setSecret((await post<{ clientSecret: string }>(`/api/admin/applications/${app.id}/client/secret`)).clientSecret); }}>New secret</button>}</span>}>
             <dl className="grid gap-3 px-4 py-4 text-sm">
               <Row k="Client id"><Copyable value={client.clientId} label="client id" /></Row>
               <Row k="Client type">{client.type === "public" ? "Public (browser or mobile app, PKCE only)" : "Confidential (server with a secret, plus PKCE)"}</Row>
@@ -71,6 +73,7 @@ export function ApplicationDetail() {
         )}
         <Provisioning app={app} admin={!!admin} onDone={reload} />
       </div>
+      {editingUris && client && <EditRedirects appId={app.id} client={client} onClose={() => setEditingUris(false)} onDone={reload} />}
 
       <Section title="Access levels" className="mt-6" aside={admin && <button className="btn btn-quiet btn-sm" onClick={() => setAddingEnt(true)}>Add access level</button>}>
         <div className="overflow-x-auto"><table className="table">
@@ -155,6 +158,30 @@ function RegisterClient({ open, appId, onClose, onDone }: { open: boolean; appId
         <p className="text-sm text-ink-soft">Every client uses the authorization code flow with PKCE. Tokens carry a <code className="mono">roles</code> claim with this person's access levels in this app.</p>
         <ErrorNote message={error} />
         <div className="flex justify-end gap-2"><button type="button" className="btn btn-quiet" onClick={onClose}>Cancel</button><button className="btn btn-primary">Register</button></div>
+      </form>
+    </Modal>
+  );
+}
+
+function EditRedirects({ appId, client, onClose, onDone }: { appId: string; client: Client; onClose: () => void; onDone: () => void }) {
+  const [uris, setUris] = useState(client.redirectUris.join("\n"));
+  const [error, setError] = useState<string | null>(null);
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      await put(`/api/admin/applications/${appId}/client`, {
+        confidential: client.type === "confidential", redirectUris: uris.split(/\s+/).filter(Boolean), postLogoutRedirectUris: client.postLogoutRedirectUris,
+      });
+      onClose(); onDone();
+    } catch (err) { setError(err instanceof ApiError ? err.problem.detail : "Couldn't save."); }
+  }
+  return (
+    <Modal open title="Edit redirect URIs" onClose={onClose}>
+      <form onSubmit={submit} className="grid gap-3.5">
+        <label className="field">Redirect URIs<textarea rows={4} required value={uris} onChange={(e) => setUris(e.target.value)} />
+          <span className="hint">One per line. Exact match only; http is allowed only for localhost.</span></label>
+        <ErrorNote message={error} />
+        <div className="flex justify-end gap-2"><button type="button" className="btn btn-quiet" onClick={onClose}>Cancel</button><button className="btn btn-primary">Save</button></div>
       </form>
     </Modal>
   );
